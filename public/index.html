@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NutriTrack</title>
+  <meta name="description" content="Kalorien & Ernährungstracker mit KI-Bildanalyse" />
+  <meta name="theme-color" content="#22C55E" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="NutriTrack" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+
+    <header>
+      <span class="app-title">NutriTrack</span>
+      <button id="settings-btn" class="icon-btn" title="Einstellungen">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+      </button>
+    </header>
+
+    <div class="date-nav">
+      <button id="prev-day" class="date-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <span id="current-date"></span>
+      <button id="next-day" class="date-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+
+    <!-- Hero Summary Card -->
+    <div class="hero-card">
+      <div class="hero-ring-wrap">
+        <svg class="calorie-ring" viewBox="0 0 160 160">
+          <circle class="ring-track" cx="80" cy="80" r="68"/>
+          <circle class="ring-fill" id="ring-calories" cx="80" cy="80" r="68"/>
+        </svg>
+        <div class="ring-center">
+          <span class="ring-value" id="total-calories">0</span>
+          <span class="ring-goal">von <span id="goal-calories">–</span></span>
+          <span class="ring-label">kcal</span>
+        </div>
+      </div>
+
+      <div class="macro-stats">
+        <div class="macro-stat">
+          <div class="macro-stat-header">
+            <span class="macro-dot macro-dot--protein"></span>
+            <span class="macro-stat-label">Protein</span>
+            <span class="macro-stat-values"><span id="total-protein">0</span>/<span id="goal-protein">–</span>g</span>
+          </div>
+          <div class="macro-bar-track"><div class="macro-bar-fill macro-bar-fill--protein" id="bar-protein"></div></div>
+        </div>
+        <div class="macro-stat">
+          <div class="macro-stat-header">
+            <span class="macro-dot macro-dot--carbs"></span>
+            <span class="macro-stat-label">Kohlenhydrate</span>
+            <span class="macro-stat-values"><span id="total-carbs">0</span>/<span id="goal-carbs">–</span>g</span>
+          </div>
+          <div class="macro-bar-track"><div class="macro-bar-fill macro-bar-fill--carbs" id="bar-carbs"></div></div>
+        </div>
+        <div class="macro-stat">
+          <div class="macro-stat-header">
+            <span class="macro-dot macro-dot--fat"></span>
+            <span class="macro-stat-label">Fett</span>
+            <span class="macro-stat-values"><span id="total-fat">0</span>/<span id="goal-fat">–</span>g</span>
+          </div>
+          <div class="macro-bar-track"><div class="macro-bar-fill macro-bar-fill--fat" id="bar-fat"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Wasser & Ziel -->
+    <div class="cards-row">
+      <div class="mini-card water-card">
+        <div class="mini-card-top">
+          <div class="mini-card-icon water-icon">💧</div>
+          <div class="mini-card-info">
+            <span class="mini-card-label">Wasser</span>
+            <span class="mini-card-value"><span id="water-current">0</span><small> / <span id="water-goal">–</span> ml</small></span>
+          </div>
+        </div>
+        <div class="water-bar-track"><div class="water-bar-fill" id="bar-water"></div></div>
+        <div class="water-controls">
+          <button class="water-btn" data-ml="-250">−</button>
+          <div class="water-glasses" id="water-glasses"></div>
+          <button class="water-btn" data-ml="250">＋</button>
+        </div>
+      </div>
+
+      <div id="goal-banner" class="mini-card goal-card hidden">
+        <div class="mini-card-icon">🎯</div>
+        <div id="goal-banner-text"></div>
+      </div>
+    </div>
+
+    <!-- Upload -->
+    <div class="card upload-card">
+      <label class="upload-label">
+        <input type="file" id="image-input" accept="image/*" capture="environment" />
+        <div class="upload-placeholder" id="upload-placeholder">
+          <div class="upload-icon-wrap">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          </div>
+          <span class="upload-text">Foto aufnehmen oder auswählen</span>
+          <span class="upload-sub">JPG, PNG bis 10 MB</span>
+        </div>
+        <img id="preview-image" class="hidden" alt="Vorschau" />
+      </label>
+
+      <div id="analyze-area" class="hidden action-row">
+        <button id="analyze-btn" class="btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          Analysieren
+        </button>
+        <button id="reset-btn" class="btn-ghost">Zurücksetzen</button>
+      </div>
+
+      <div id="loading" class="hidden loading-row">
+        <div class="spinner"></div>
+        <span>Analysiere Bild…</span>
+      </div>
+
+      <div id="result-card" class="hidden result-card">
+        <div class="result-name-row">
+          <input type="text" id="r-name" class="result-name-input" placeholder="Name des Gerichts" />
+          <span class="badge" id="r-confidence"></span>
+        </div>
+        <div class="result-macros">
+          <div class="result-macro result-macro--cal">
+            <span class="rm-label">Kalorien</span>
+            <input type="number" id="r-calories" class="rm-input" min="0" />
+            <span class="rm-unit">kcal</span>
+          </div>
+          <div class="result-macro result-macro--protein">
+            <span class="rm-label">Protein</span>
+            <input type="number" id="r-protein" class="rm-input" min="0" />
+            <span class="rm-unit">g</span>
+          </div>
+          <div class="result-macro result-macro--carbs">
+            <span class="rm-label">Kohlenh.</span>
+            <input type="number" id="r-carbs" class="rm-input" min="0" />
+            <span class="rm-unit">g</span>
+          </div>
+          <div class="result-macro result-macro--fat">
+            <span class="rm-label">Fett</span>
+            <input type="number" id="r-fat" class="rm-input" min="0" />
+            <span class="rm-unit">g</span>
+          </div>
+        </div>
+        <p class="result-notes" id="r-notes"></p>
+        <div class="action-row">
+          <button id="save-btn" class="btn-primary">Eintragen</button>
+          <button id="discard-btn" class="btn-ghost">Verwerfen</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mahlzeiten -->
+    <section class="meals-section">
+      <h2 class="section-title">Mahlzeiten</h2>
+      <ul id="meals-list"></ul>
+    </section>
+
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <div class="modal-header">
+        <h2>Einstellungen</h2>
+        <button id="settings-close" class="icon-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <form id="settings-form">
+
+        <div class="form-section">
+          <div class="form-section-title">
+            <span class="section-icon section-icon--body">🧍</span>
+            Körperdaten
+          </div>
+          <div class="form-section-body">
+            <div class="form-row">
+              <div class="form-field">
+                <label>Geschlecht</label>
+                <div class="select-wrap">
+                  <select name="gender">
+                    <option value="male">Männlich</option>
+                    <option value="female">Weiblich</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-field">
+                <label>Alter</label>
+                <div class="input-unit"><input type="number" name="age" min="10" max="100" placeholder="30" /><span>J.</span></div>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-field">
+                <label>Größe</label>
+                <div class="input-unit"><input type="number" name="height" min="100" max="250" placeholder="175" /><span>cm</span></div>
+              </div>
+              <div class="form-field">
+                <label>Gewicht</label>
+                <div class="input-unit"><input type="number" name="weight" min="30" max="300" placeholder="75" /><span>kg</span></div>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-field">
+                <label>Zielgewicht <span class="label-opt">optional</span></label>
+                <div class="input-unit"><input type="number" name="targetWeight" min="30" max="300" placeholder="70" /><span>kg</span></div>
+              </div>
+              <div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title">
+            <span class="section-icon section-icon--goal">🎯</span>
+            Aktivität & Ziel
+          </div>
+          <div class="form-section-body">
+            <div class="form-field">
+              <label>Aktivitätslevel</label>
+              <div class="select-wrap">
+                <select name="activity">
+                  <option value="1.2">Sitzend (kaum Bewegung)</option>
+                  <option value="1.375">Leicht aktiv (1–3× Sport/Woche)</option>
+                  <option value="1.55" selected>Moderat aktiv (3–5× Sport/Woche)</option>
+                  <option value="1.725">Sehr aktiv (6–7× Sport/Woche)</option>
+                  <option value="1.9">Extrem aktiv (körperl. Beruf + Sport)</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-field">
+              <label>Ziel</label>
+              <div class="select-wrap">
+                <select name="goal">
+                  <option value="-750">🔥 Schnell abnehmen (–750 kcal/Tag)</option>
+                  <option value="-500">📉 Abnehmen (–500 kcal/Tag)</option>
+                  <option value="-250">🚶 Langsam abnehmen (–250 kcal/Tag)</option>
+                  <option value="0" selected>⚖️ Gewicht halten</option>
+                  <option value="250">📈 Langsam zunehmen (+250 kcal/Tag)</option>
+                  <option value="500">💪 Zunehmen (+500 kcal/Tag)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="calculated-preview" class="calc-preview hidden">
+          <div class="calc-preview-title">Berechnete Tagesziele</div>
+          <div class="calc-preview-chips" id="calc-text"></div>
+          <div class="calc-timeline" id="calc-timeline"></div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title">
+            <span class="section-icon section-icon--adjust">✏️</span>
+            Ziele anpassen
+            <span class="label-opt">auto-befüllt</span>
+          </div>
+          <div class="form-section-body">
+            <div class="form-row">
+              <div class="form-field">
+                <label>Kalorien</label>
+                <div class="input-unit"><input type="number" name="manualCalories" min="500" max="6000" placeholder="–" /><span>kcal</span></div>
+              </div>
+              <div class="form-field">
+                <label>Protein</label>
+                <div class="input-unit"><input type="number" name="manualProtein" min="0" max="500" placeholder="–" /><span>g</span></div>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-field">
+                <label>Kohlenhydrate</label>
+                <div class="input-unit"><input type="number" name="manualCarbs" min="0" max="1000" placeholder="–" /><span>g</span></div>
+              </div>
+              <div class="form-field">
+                <label>Fett</label>
+                <div class="input-unit"><input type="number" name="manualFat" min="0" max="500" placeholder="–" /><span>g</span></div>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-field">
+                <label>Wasser</label>
+                <div class="input-unit"><input type="number" name="manualWater" min="500" max="6000" placeholder="–" /><span>ml</span></div>
+              </div>
+              <div></div>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary btn-full">Speichern</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js');
+    }
+  </script>
+</body>
+</html>
